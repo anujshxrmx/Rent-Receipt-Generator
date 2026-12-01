@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rent & Utility Bill Generator</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --sky: #0369a1;
+      --sky-bg: #f0f9ff;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sample {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: #fde68a;
+    }
+    .btn-sample:hover {
+      background: #fef3c7;
+    }
+
+    .btn-rollover {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: #a7f3d0;
+    }
+    .btn-rollover:hover {
+      background: #d1fae5;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-dark {
+      background: #0f172a;
+      color: #fff;
+    }
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    /* Main Workspace Layout */
+    main {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      main {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    /* Form Cards */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-1 { background: #e0e7ff; color: #3730a3; }
+    .step-2 { background: #fef3c7; color: #92400e; }
+    .step-3 { background: #e0f2fe; color: #075985; }
+    .step-4 { background: #d1fae5; color: #065f46; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
+    .pill-sky { background: var(--sky-bg); color: var(--sky); border: 1px solid #bae6fd; }
+    .pill-emerald { background: var(--emerald-bg); color: var(--emerald); border: 1px solid #a7f3d0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .sub-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sub-box-badge {
+      color: var(--sky);
+      font-weight: 700;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 14px 0;
+    }
+
+    .info-strip {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      font-size: 12px;
+      font-weight: 600;
+      color: #312e81;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .checkbox-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--sky-bg);
+      border: 1px solid #bae6fd;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 12px;
+    }
+
+    .checkbox-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0c4a6e;
+      display: block;
+    }
+
+    .checkbox-desc {
+      font-size: 11px;
+      color: #0369a1;
+      display: block;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--sky);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 1024px) {
+      .preview-panel {
+        position: sticky;
+        top: 80px;
+      }
+    }
+
+    .preview-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .style-switcher {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      gap: 4px;
+    }
+
+    .style-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+    }
+
+    .style-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-frame {
+      background: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-paper {
+      width: 100%;
+      max-width: 700px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1000 / 1360;
+    }
+
+    .preview-caption {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <div>
+          <div class="brand-title">Rent & Utility Bill Generator</div>
+          <div class="brand-subtitle">Live calculation with sequential bill layout & JPG export</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnLoadSample" onclick="loadSample()" class="btn-sample">Load Sample</button>
+        <button type="button" id="btnRollOver" onclick="rollOver()" class="btn-rollover">Roll Over Next Month</button>
+        <button type="button" id="btnExportJpg" onclick="exportJPG()" class="btn-primary">Export JPG</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Left Column: Inputs -->
+    <section class="form-stack" id="formContainer">
+
+      <!-- Step 1: Period & Header -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="step-badge step-1">1</span>
+            <h2 class="card-title">Period & Header</h2>
+          </div>
+          <div style="width: 110px;">
+            <input type="text" id="roomTag" value="" placeholder="G1" aria-label="Room or Unit Tag" style="text-align: right;" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field-group">
+            <label for="receiptLabel">Header Title (Optional)</label>
+            <input type="text" id="receiptLabel" value="" placeholder="Rent Receipt" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+          <div class="field-group">
+            <label for="startDate">Start Date</label>
+            <input type="text" id="startDate" value="" placeholder="dd.mm.yyyy" maxlength="10" inputmode="numeric" oninput="handleDateInput(this); recalc();" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+          <div class="field-group">
+            <label for="endDate">End Date</label>
+            <input type="text" id="endDate" value="" placeholder="dd.mm.yyyy" maxlength="10" inputmode="numeric" oninput="handleDateInput(this); recalc();" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Electricity Meter Reading -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="step-badge step-2">2</span>
+            <h2 class="card-title">Electricity Meter Reading</h2>
+          </div>
+          <span class="pill pill-amber" id="displayElecUnits">= 0 units</span>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="elecCurrent">Current Reading</label>
+            <input type="number" id="elecCurrent" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+          <div class="field-group">
+            <label for="elecPrevious">Previous Reading</label>
+            <input type="number" id="elecPrevious" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Water Meter Reading -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="step-badge step-3">3</span>
+            <h2 class="card-title">Water Meter Reading</h2>
+          </div>
+          <span class="pill pill-sky" id="displayWaterSummary">Total: 0 | Split: 0 units</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Meter 1 -->
+          <div class="sub-box">
+            <div class="sub-box-header">
+              <span>① Meter 1</span>
+              <span class="sub-box-badge" id="displayW1Units">= 0 units</span>
+            </div>
+            <div class="field-group">
+              <label for="w1Current">Current</label>
+              <input type="number" id="w1Current" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+            </div>
+            <div class="field-group">
+              <label for="w1Previous">Previous</label>
+              <input type="number" id="w1Previous" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+            </div>
+          </div>
+
+          <!-- Meter 2 -->
+          <div class="sub-box">
+            <div class="sub-box-header">
+              <span>② Meter 2</span>
+              <span class="sub-box-badge" id="displayW2Units">= 0 units</span>
+            </div>
+            <div class="field-group">
+              <label for="w2Current">Current</label>
+              <input type="number" id="w2Current" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+            </div>
+            <div class="field-group">
+              <label for="w2Previous">Previous</label>
+              <input type="number" id="w2Previous" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field-group">
+          <label for="waterDivisor">Water Split Divisor (÷) — rounds up any decimal to next whole number</label>
+          <input type="number" id="waterDivisor" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+        </div>
+
+        <div class="info-strip" id="displayWaterEquation">
+          <span>Water Total: 0 units</span>
+          <span>0 ÷ 0 = 0 units</span>
+        </div>
+      </div>
+
+      <!-- Step 4: Rate & Final Bill Summary -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="step-badge step-4">4</span>
+            <h2 class="card-title">Rate & Final Bill Summary (₹)</h2>
+          </div>
+          <span class="pill pill-emerald" id="displayGrandTotal">Grand Total: ₹ 0/-</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="field-group">
+            <label for="unitRate">Rate per Unit (₹)</label>
+            <input type="number" id="unitRate" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+          <div class="field-group">
+            <label for="rentAmount">Rent (₹)</label>
+            <input type="number" id="rentAmount" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+          </div>
+        </div>
+
+        <div class="info-strip" style="margin-bottom: 14px;" id="displayUnitRateEquation">
+          <span>Combined Units: 0 + 0 = 0 units</span>
+          <span>Total: 0 units = ₹ 0/-</span>
+        </div>
+
+        <!-- Optional Water Bill Checkbox -->
+        <label class="checkbox-card" for="addWaterBill">
+          <div>
+            <span class="checkbox-title">Do you want to add a water bill?</span>
+            <span class="checkbox-desc" id="waterToggleDesc">Unchecked — Water charge omitted from curly brace & grand total</span>
+          </div>
+          <input type="checkbox" id="addWaterBill" oninput="recalc()" onchange="recalc()" />
+        </label>
+
+        <div class="field-group hidden" id="waterChargeContainer">
+          <label for="waterCharge">Water (₹)</label>
+          <input type="number" id="waterCharge" step="any" min="0" value="" placeholder="0" oninput="recalc()" onchange="recalc()" onkeyup="recalc()" />
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Column: Live Canvas Preview -->
+    <section class="preview-panel">
+      <div class="preview-toolbar">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Paper Style:</span>
+          <div class="style-switcher">
+            <button type="button" id="btnStyleClean" onclick="setStyle('clean')" class="style-btn active">Clean Receipt</button>
+            <button type="button" id="btnStyleNotebook" onclick="setStyle('notebook')" class="style-btn">Ruled Notebook</button>
+          </div>
+        </div>
+
+        <button type="button" id="btnSaveJpgSmall" onclick="exportJPG()" class="btn-dark">Save .JPG</button>
+      </div>
+
+      <div class="canvas-frame">
+        <div class="canvas-paper">
+          <canvas id="billCanvas" width="2000" height="2720"></canvas>
+        </div>
+      </div>
+
+      <p class="preview-caption">Print-ready 2000 × 2720 px high-resolution preview — exported JPG matches this sheet 1:1.</p>
+    </section>
+  </main>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Exported bill as JPG</span>
+  </div>
+
+  <script>
+    var paperStyle = 'clean';
+    var toastTimer = null;
+
+    function getEl(id) {
+      return document.getElementById(id);
+    }
+
+    function numVal(id) {
+      var el = getEl(id);
+      if (!el) return 0;
+      var raw = String(el.value).trim();
+      if (raw === '') return 0;
+      var parsed = parseFloat(raw);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function strVal(id) {
+      var el = getEl(id);
+      return el ? String(el.value).trim() : '';
+    }
+
+    function fmt(n) {
+      if (!Number.isFinite(n)) return '0';
+      var rounded = Math.round(n * 100) / 100;
+      if (Number.isInteger(rounded)) return String(rounded);
+      return rounded.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function fmtCurrency(n) {
+      if (!Number.isFinite(n)) return '0';
+      var rounded = Math.round(n * 100) / 100;
+      return rounded.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      var toast = getEl('toast');
+      var toastMessage = getEl('toastMessage');
+      if (!toast || !toastMessage) return;
+      toastMessage.textContent = msg;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    function calculateData() {
+      var receiptLabel = strVal('receiptLabel');
+      var startDate = strVal('startDate');
+      var endDate = strVal('endDate');
+      var roomTag = strVal('roomTag');
+
+      var elecCurr = numVal('elecCurrent');
+      var elecPrev = numVal('elecPrevious');
+      var elecUnits = Math.max(0, elecCurr - elecPrev);
+
+      var w1Curr = numVal('w1Current');
+      var w1Prev = numVal('w1Previous');
+      var w1Units = Math.max(0, w1Curr - w1Prev);
+
+      var w2Curr = numVal('w2Current');
+      var w2Prev = numVal('w2Previous');
+      var w2Units = Math.max(0, w2Curr - w2Prev);
+
+      var waterTotal = w1Units + w2Units;
+      var waterDiv = numVal('waterDivisor');
+
+      // ALWAYS round up any decimal to the next greater whole integer using Math.ceil
+      var waterShare = waterDiv > 0 ? Math.ceil((waterTotal / waterDiv) - 1e-9) : 0;
+
+      var rate = numVal('unitRate');
+      var grandUnits = elecUnits + waterShare;
+      var elecBill = Math.round((grandUnits * rate) * 100) / 100;
+
+      var rent = numVal('rentAmount');
+      var addWaterEl = getEl('addWaterBill');
+      var addWater = addWaterEl ? addWaterEl.checked : false;
+      var waterFixed = numVal('waterCharge');
+      var waterCharge = addWater ? waterFixed : 0;
+
+      var grandTotal = Math.round((rent + elecBill + waterCharge) * 100) / 100;
+
+      return {
+        receiptLabel: receiptLabel,
+        startDate: startDate,
+        endDate: endDate,
+        roomTag: roomTag,
+        elecCurr: elecCurr,
+        elecPrev: elecPrev,
+        elecUnits: elecUnits,
+        w1Curr: w1Curr,
+        w1Prev: w1Prev,
+        w1Units: w1Units,
+        w2Curr: w2Curr,
+        w2Prev: w2Prev,
+        w2Units: w2Units,
+        wTotal: waterTotal,
+        divisor: waterDiv,
+        splitUnits: waterShare,
+        rate: rate,
+        totalUnits: grandUnits,
+        elecAmount: elecBill,
+        rent: rent,
+        addWater: addWater,
+        waterCharge: waterCharge,
+        grandTotal: grandTotal
+      };
+    }
+
+    function updateLiveBadges(data) {
+      var displayElecUnits = getEl('displayElecUnits');
+      if (displayElecUnits) {
+        displayElecUnits.textContent = '= ' + fmt(data.elecUnits) + ' units';
+      }
+
+      var displayW1Units = getEl('displayW1Units');
+      if (displayW1Units) {
+        displayW1Units.textContent = '= ' + fmt(data.w1Units) + ' units';
+      }
+
+      var displayW2Units = getEl('displayW2Units');
+      if (displayW2Units) {
+        displayW2Units.textContent = '= ' + fmt(data.w2Units) + ' units';
+      }
+
+      var displayWaterSummary = getEl('displayWaterSummary');
+      if (displayWaterSummary) {
+        displayWaterSummary.textContent = 'Total: ' + fmt(data.wTotal) + ' | Split: ' + fmt(data.splitUnits) + ' units';
+      }
+
+      var displayWaterEquation = getEl('displayWaterEquation');
+      if (displayWaterEquation) {
+        displayWaterEquation.innerHTML =
+          '<span>Water Total: ' + fmt(data.wTotal) + ' units</span>' +
+          '<span>' + fmt(data.wTotal) + ' ÷ ' + fmt(data.divisor) + ' = ' + fmt(data.splitUnits) + ' units</span>';
+      }
+
+      var displayUnitRateEquation = getEl('displayUnitRateEquation');
+      if (displayUnitRateEquation) {
+        displayUnitRateEquation.innerHTML =
+          '<span>Combined Units: ' + fmt(data.elecUnits) + ' + ' + fmt(data.splitUnits) + ' = ' + fmt(data.totalUnits) + ' units</span>' +
+          '<span>Total: ' + fmt(data.totalUnits) + ' units = ₹ ' + fmtCurrency(data.elecAmount) + '/-</span>';
+      }
+
+      var displayGrandTotal = getEl('displayGrandTotal');
+      if (displayGrandTotal) {
+        displayGrandTotal.textContent = 'Grand Total: ₹ ' + fmtCurrency(data.grandTotal) + '/-';
+      }
+
+      var waterChargeContainer = getEl('waterChargeContainer');
+      var waterToggleDesc = getEl('waterToggleDesc');
+      if (waterChargeContainer && waterToggleDesc) {
+        if (data.addWater) {
+          waterChargeContainer.classList.remove('hidden');
+          waterToggleDesc.textContent = 'Checked — Adding ₹ ' + fmtCurrency(data.waterCharge) + '/- inside curly brace & grand total';
+        } else {
+          waterChargeContainer.classList.add('hidden');
+          waterToggleDesc.textContent = 'Unchecked — Water charge omitted from curly brace & grand total';
+        }
+      }
+    }
+
+    function drawUnderline(ctx, x1, x2, y, isDouble, color, lineWidth) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth || 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+
+      if (isDouble) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y + 6);
+        ctx.lineTo(x2, y + 6);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCurlyBrace(ctx, x, topY, bottomY, width, color, lineWidth) {
+      var midY = (topY + bottomY) / 2;
+      var q = Math.min(18, (bottomY - topY) * 0.2);
+      var armX = x + width * 0.45;
+      var tipX = x + width;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth || 2.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.quadraticCurveTo(armX, topY, armX, topY + q);
+      ctx.lineTo(armX, midY - q);
+      ctx.quadraticCurveTo(armX, midY, tipX, midY);
+      ctx.quadraticCurveTo(armX, midY, armX, midY + q);
+      ctx.lineTo(armX, bottomY - q);
+      ctx.quadraticCurveTo(armX, bottomY, x, bottomY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCircleBadge(ctx, cx, cy, radius, numText, color, font) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(numText, cx, cy + 1);
+      ctx.restore();
+    }
+
+    function drawBill(data) {
+      var canvas = getEl('billCanvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Logical coordinate grid: 1000 x 1360 rendered at 2x scale (2000 x 2720 px)
+      var W = 1000;
+      var H = 1360;
+      var dpr = canvas.width / W;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      var isNotebook = paperStyle === 'notebook';
+      var bgColor = isNotebook ? '#fcfbf7' : '#ffffff';
+      var inkColor = isNotebook ? '#1e3a8a' : '#0f172a';
+      var mutedInk = isNotebook ? '#3b5998' : '#64748b';
+
+      // 1. Printable Sheet Background
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Outer Safe Margins & Paper Framing (left/right = 76px, top/bottom = 72px)
+      var marginX = 76;
+      var marginY = 72;
+      var innerW = W - marginX * 2;
+      var innerH = H - marginY * 2;
+
+      if (isNotebook) {
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(marginX - 24, marginY - 20, innerW + 48, innerH + 40);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.25;
+        for (var y = 176; y <= H - marginY; y += 56) {
+          ctx.beginPath();
+          ctx.moveTo(marginX - 16, y);
+          ctx.lineTo(W - marginX + 16, y);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(96, marginY - 12);
+        ctx.lineTo(96, H - marginY + 12);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(marginX, marginY, innerW, innerH);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(marginX + 6, marginY + 6, innerW - 12, innerH - 12);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(marginX + 20, 136);
+        ctx.lineTo(W - marginX - 20, 136);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      var regularFont = isNotebook
+        ? 'italic 600 26px Georgia, "Times New Roman", serif'
+        : '600 24px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      var boldFont = isNotebook
+        ? 'italic 700 28px Georgia, "Times New Roman", serif'
+        : '700 26px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      var headerFont = isNotebook
+        ? 'italic 700 22px Georgia, "Times New Roman", serif'
+        : '700 22px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      var badgeFont = isNotebook
+        ? 'italic 700 18px Georgia, "Times New Roman", serif'
+        : '700 17px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+      ctx.fillStyle = inkColor;
+      ctx.textBaseline = 'alphabetic';
+
+      // 3. Header Bar
+      var headerY = 112;
+      var headerTitle = data.receiptLabel || (isNotebook ? '' : 'Rent Receipt');
+
+      if (headerTitle) {
+        ctx.font = headerFont;
+        ctx.textAlign = 'left';
+        ctx.fillText(headerTitle, isNotebook ? 116 : 96, headerY);
+      }
+
+      if (data.roomTag) {
+        ctx.font = headerFont;
+        ctx.textAlign = 'right';
+        ctx.fillText(data.roomTag, 904, headerY);
+      }
+
+      // 4. Date Range Banner
+      var d1 = data.startDate || '00.00.0000';
+      var d2 = data.endDate || '00.00.0000';
+      var dateHeader = d1 + '  -  ' + d2;
+      var dateY = isNotebook ? 176 : 196;
+
+      ctx.font = boldFont;
+      ctx.textAlign = 'center';
+      ctx.fillText(dateHeader, 500, dateY);
+
+      var dateWidth = ctx.measureText(dateHeader).width;
+      drawUnderline(ctx, 500 - dateWidth / 2 - 24, 500 + dateWidth / 2 + 24, dateY + 10, true, inkColor, 2.4);
+
+      // 5. Electricity Section
+      var elecRow1Y = isNotebook ? 288 : 290;
+      var elecRow2Y = isNotebook ? 344 : 345;
+      var elecRow3Y = isNotebook ? 400 : 402;
+
+      ctx.font = regularFont;
+      ctx.textAlign = 'right';
+      ctx.fillText('Electricity -', 310, elecRow1Y);
+      ctx.fillText('Current -', 490, elecRow1Y);
+      ctx.fillText('Previous -', 490, elecRow2Y);
+
+      ctx.fillText(fmt(data.elecCurr), 665, elecRow1Y);
+      ctx.fillText(fmt(data.elecPrev), 665, elecRow2Y);
+
+      drawUnderline(ctx, 535, 675, elecRow2Y + 9, false, inkColor, 2.2);
+
+      ctx.font = boldFont;
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(data.elecUnits), 665, elecRow3Y);
+      drawUnderline(ctx, 535, 675, elecRow3Y + 9, true, inkColor, 2.3);
+
+      ctx.textAlign = 'left';
+      ctx.fillText('units', 688, elecRow3Y);
+
+      // 6. Water Meter Reading Section
+      var waterTitleY = isNotebook ? 456 : 485;
+      ctx.font = boldFont;
+      ctx.textAlign = 'left';
+      ctx.fillText('Water Meter Reading', 130, waterTitleY);
+
+      var wRow1Y = isNotebook ? 512 : 542;
+      var wRow2Y = isNotebook ? 568 : 598;
+      var wRow3Y = isNotebook ? 624 : 655;
+
+      // Meter 1 (Left Column)
+      drawCircleBadge(ctx, 148, wRow1Y - 8, 15, '1', inkColor, badgeFont);
+
+      ctx.font = regularFont;
+      ctx.textAlign = 'right';
+      ctx.fillText('Current -', 325, wRow1Y);
+      ctx.fillText('Previous -', 325, wRow2Y);
+
+      ctx.fillText(fmt(data.w1Curr), 445, wRow1Y);
+      ctx.fillText(fmt(data.w1Prev), 445, wRow2Y);
+      drawUnderline(ctx, 345, 452, wRow2Y + 9, false, inkColor, 2.2);
+
+      ctx.font = boldFont;
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(data.w1Units), 445, wRow3Y);
+      drawUnderline(ctx, 345, 452, wRow3Y + 9, true, inkColor, 2.3);
+
+      ctx.textAlign = 'left';
+      ctx.fillText('units', 462, wRow3Y);
+
+      // Meter 2 (Right Column)
+      drawCircleBadge(ctx, 578, wRow1Y - 8, 15, '2', inkColor, badgeFont);
+
+      ctx.font = regularFont;
+      ctx.textAlign = 'right';
+      ctx.fillText('Current -', 755, wRow1Y);
+      ctx.fillText('Previous -', 755, wRow2Y);
+
+      ctx.fillText(fmt(data.w2Curr), 865, wRow1Y);
+      ctx.fillText(fmt(data.w2Prev), 865, wRow2Y);
+      drawUnderline(ctx, 770, 872, wRow2Y + 9, false, inkColor, 2.2);
+
+      ctx.font = boldFont;
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(data.w2Units), 865, wRow3Y);
+      drawUnderline(ctx, 770, 872, wRow3Y + 9, true, inkColor, 2.3);
+
+      ctx.textAlign = 'left';
+      ctx.fillText('units', 882, wRow3Y);
+
+      // 7. Water Split Line
+      var splitY = isNotebook ? 736 : 735;
+      ctx.font = regularFont;
+      ctx.textAlign = 'center';
+      var splitText = fmt(data.wTotal) + ' ÷ ' + fmt(data.divisor) + ' = ' + fmt(data.splitUnits) + ' units';
+      ctx.fillText(splitText, 500, splitY);
+
+      // 8. Combined Units & Rate Calculation
+      var totalLineY = isNotebook ? 792 : 812;
+      ctx.font = regularFont;
+      ctx.textAlign = 'center';
+      var totalExpr = 'Total =  ' + fmt(data.elecUnits) + ' + ' + fmt(data.splitUnits) + ' = ' + fmt(data.totalUnits) + ' units  @  ₹ ' + fmt(data.rate) + '/-';
+      ctx.fillText(totalExpr, 500, totalLineY);
+
+      var elecCostY = isNotebook ? 848 : 868;
+      ctx.font = boldFont;
+      ctx.textAlign = 'left';
+      ctx.fillText('=', 670, elecCostY);
+
+      var elecAmtText = '₹ ' + fmt(data.elecAmount) + '/-';
+      ctx.fillText(elecAmtText, 695, elecCostY);
+      var elecAmtW = ctx.measureText(elecAmtText).width;
+      drawUnderline(ctx, 691, 695 + elecAmtW + 8, elecCostY + 9, true, inkColor, 2.4);
+
+      // 9. Final Curly-Brace Summary Block
+      var blockCenterY = isNotebook ? 1044 : 1060;
+      var rowStep = 56;
+      var rowCount = data.addWater ? 3 : 2;
+      var firstRowY = rowCount === 3
+        ? blockCenterY - rowStep
+        : blockCenterY - rowStep / 2;
+
+      var r1Y = firstRowY;
+      var r2Y = firstRowY + rowStep;
+      var r3Y = firstRowY + rowStep * 2;
+
+      ctx.font = regularFont;
+      ctx.textAlign = 'right';
+      ctx.fillText('Rent -', 330, r1Y);
+      ctx.fillText('Electricity -', 330, r2Y);
+      if (data.addWater) {
+        ctx.fillText('Water -', 330, r3Y);
+      }
+
+      ctx.textAlign = 'left';
+      ctx.fillText('₹ ' + fmt(data.rent) + '/-', 355, r1Y);
+      ctx.fillText('₹ ' + fmt(data.elecAmount) + '/-', 355, r2Y);
+      if (data.addWater) {
+        ctx.fillText('₹ ' + fmt(data.waterCharge) + '/-', 355, r3Y);
+      }
+
+      var lastRowY = data.addWater ? r3Y : r2Y;
+      var braceTopY = r1Y - 24;
+      var braceBottomY = lastRowY + 10;
+      var braceApexY = (braceTopY + braceBottomY) / 2;
+
+      drawCurlyBrace(ctx, 575, braceTopY, braceBottomY, 36, inkColor, 2.6);
+
+      var grandBaselineY = braceApexY + 8;
+      ctx.font = boldFont;
+      ctx.textAlign = 'left';
+      var grandText = '₹ ' + fmt(data.grandTotal) + '/-';
+      ctx.fillText(grandText, 625, grandBaselineY);
+      var grandW = ctx.measureText(grandText).width;
+      drawUnderline(ctx, 621, 625 + grandW + 8, grandBaselineY + 9, true, inkColor, 2.6);
+
+      ctx.restore();
+    }
+
+    function handleDateInput(el) {
+      if (!el) return;
+      var raw = String(el.value);
+      var digits = raw.replace(/\D/g, '').slice(0, 8);
+      var formatted = digits;
+
+      if (digits.length > 4) {
+        formatted = digits.slice(0, 2) + '.' + digits.slice(2, 4) + '.' + digits.slice(4);
+      } else if (digits.length > 2) {
+        formatted = digits.slice(0, 2) + '.' + digits.slice(2);
+      } else if (digits.length === 2 && raw.endsWith('.')) {
+        formatted = digits + '.';
+      }
+
+      if (el.value !== formatted) {
+        el.value = formatted;
+      }
+    }
+
+    function recalc() {
+      var data = calculateData();
+      updateLiveBadges(data);
+      try {
+        drawBill(data);
+      } catch (err) {
+        console.error('Canvas render error:', err);
+      }
+    }
+
+    function setStyle(style) {
+      paperStyle = style;
+      var btnClean = getEl('btnStyleClean');
+      var btnNotebook = getEl('btnStyleNotebook');
+      if (btnClean && btnNotebook) {
+        if (style === 'clean') {
+          btnClean.classList.add('active');
+          btnNotebook.classList.remove('active');
+        } else {
+          btnNotebook.classList.add('active');
+          btnClean.classList.remove('active');
+        }
+      }
+      recalc();
+    }
+
+    function loadSample() {
+      getEl('receiptLabel').value = 'Rent Receipt';
+      getEl('roomTag').value = 'G1';
+      getEl('startDate').value = '06.10.2026';
+      getEl('endDate').value = '07.11.2026';
+      getEl('elecCurrent').value = '26643';
+      getEl('elecPrevious').value = '26491';
+      getEl('w1Current').value = '5254';
+      getEl('w1Previous').value = '5226';
+      getEl('w2Current').value = '273';
+      getEl('w2Previous').value = '265';
+      getEl('waterDivisor').value = '3';
+      getEl('unitRate').value = '10';
+      getEl('rentAmount').value = '12700';
+      getEl('addWaterBill').checked = true;
+      getEl('waterCharge').value = '200';
+      recalc();
+      showToast('Sample bill loaded');
+    }
+
+    function rollOver() {
+      var eCurr = getEl('elecCurrent').value;
+      var w1Curr = getEl('w1Current').value;
+      var w2Curr = getEl('w2Current').value;
+      var oldEnd = getEl('endDate').value;
+
+      getEl('elecPrevious').value = eCurr;
+      getEl('elecCurrent').value = '';
+
+      getEl('w1Previous').value = w1Curr;
+      getEl('w1Current').value = '';
+
+      getEl('w2Previous').value = w2Curr;
+      getEl('w2Current').value = '';
+
+      if (oldEnd) {
+        getEl('startDate').value = oldEnd;
+        handleDateInput(getEl('startDate'));
+        getEl('endDate').value = '';
+      }
+
+      recalc();
+      showToast('Current readings rolled over to Previous');
+    }
+
+    function exportJPG() {
+      recalc();
+      var canvas = getEl('billCanvas');
+      if (!canvas) return;
+      try {
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+        var link = document.createElement('a');
+        var start = strVal('startDate') || 'bill';
+        var end = strVal('endDate') || 'statement';
+        var safeName = ('rent-bill-' + start + '-to-' + end)
+          .replace(/[^a-zA-Z0-9.-]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+        link.download = safeName + '.jpg';
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Exported ' + link.download);
+      } catch (err) {
+        showToast('Export failed: ' + err.message);
+      }
+    }
+
+    window.recalc = recalc;
+    window.handleDateInput = handleDateInput;
+    window.loadSample = loadSample;
+    window.rollOver = rollOver;
+    window.setStyle = setStyle;
+    window.exportJPG = exportJPG;
+
+    document.addEventListener('input', recalc);
+    document.addEventListener('change', recalc);
+
+    window.onload = function () {
+      var inputs = document.querySelectorAll('input');
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].addEventListener('input', recalc);
+        inputs[i].addEventListener('change', recalc);
+        inputs[i].addEventListener('keyup', recalc);
+      }
+      recalc();
+    };
+
+    recalc();
+  </script>
+</body>
+</html>
